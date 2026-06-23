@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  role          Role      @default(ADMIN)
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  poster      String
+  video       String?
+  description String
+  content     String
+  category    String
+  publishDate DateTime
+  gallery     String[] @default([])
+  director    String
+  producer    String
+  aiTools     String
+  duration    String
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, publishDate])
+}
+
+model SiteSetting {
+  id                  String   @id @default("site")
+  siteName            String   @default("AI Film Studio")
+  seoTitle            String   @default("AI影视制作公司官网")
+  seoDescription      String   @default("电影级AI影视制作公司官网，展示AI电影预告、AI短剧、AI动画、品牌宣传片与视觉特效作品。")
+  ogImage             String   @default("/og-image.jpg")
+  heroKicker          String   @default("AI Native Film Production")
+  heroTitle           String   @default("用AI重塑影视创作")
+  heroSubtitle        String   @default("AI Film Studio · Cinematic Storytelling Powered by Artificial Intelligence")
+  heroVideo           String   @default("https://cdn.coverr.co/videos/coverr-filming-with-a-camera-1561/1080p.mp4")
+  heroPoster          String   @default("https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=2200&auto=format&fit=crop")
+  primaryButtonText   String   @default("查看作品")
+  secondaryButtonText String   @default("联系我们")
+  contactPhone        String   @default("+86 400-888-2026")
+  contactEmail        String   @default("hello@aifilm.studio")
+  contactAddress      String   @default("上海市徐汇区AI影像产业园")
+  wechatText          String   @default("请替换 public/wechat-qr.png 为正式二维码")
+  aboutIntro          String   @default("告诉我们你的项目类型、目标受众、预算与周期，我们会基于AI影视工作流给出创作方案。")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
