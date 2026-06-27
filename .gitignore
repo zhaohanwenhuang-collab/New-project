@@ -1,9 +1,11 @@
 node_modules
 .pnpm-store
 .next
+.open-next
 .env
 .env*.local
 dist
 coverage
+*.log
 public/uploads/*
 !public/uploads/.gitkeep
