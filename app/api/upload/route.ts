@@ -1,7 +1,17 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse } from "next/server";
-import { writeFile, mkdir } from "node:fs/promises";
-import path from "node:path";
 import { auth } from "@/auth";
+
+const allowedTypes = ["image/jpeg", "image/png", "image/webp", "video/mp4"];
+
+function getExtension(file: File) {
+  const fromName = file.name.match(/\.[a-z0-9]+$/i)?.[0];
+  if (fromName) return fromName.toLowerCase();
+  if (file.type === "video/mp4") return ".mp4";
+  if (file.type === "image/png") return ".png";
+  if (file.type === "image/webp") return ".webp";
+  return ".jpg";
+}
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -16,17 +26,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Missing file" }, { status: 400 });
   }
 
-  const allowed = ["image/jpeg", "image/png", "image/webp", "video/mp4"];
-  if (!allowed.includes(file.type)) {
+  if (!allowedTypes.includes(file.type)) {
     return NextResponse.json({ error: "Unsupported file type" }, { status: 400 });
   }
 
-  const bytes = Buffer.from(await file.arrayBuffer());
-  const ext = path.extname(file.name) || (file.type === "video/mp4" ? ".mp4" : ".jpg");
-  const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`;
-  const uploadDir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(uploadDir, { recursive: true });
-  await writeFile(path.join(uploadDir, filename), bytes);
+  const { env } = getCloudflareContext();
+  const bucket = (env as CloudflareEnv).UPLOADS;
 
-  return NextResponse.json({ url: `/uploads/${filename}` });
+  if (!bucket) {
+    return NextResponse.json({ error: "R2 bucket binding UPLOADS is not configured" }, { status: 500 });
+  }
+
+  const key = `uploads/${Date.now()}-${crypto.randomUUID()}${getExtension(file)}`;
+  await bucket.put(key, await file.arrayBuffer(), {
+    httpMetadata: {
+      contentType: file.type
+    }
+  });
+
+  const publicBaseUrl = (env as CloudflareEnv).R2_PUBLIC_URL || process.env.R2_PUBLIC_URL;
+  const url = publicBaseUrl ? `${publicBaseUrl.replace(/\/$/, "")}/${key}` : `/${key}`;
+
+  return NextResponse.json({ url });
 }

@@ -102,17 +102,95 @@ public/uploads/        本地上传目录
 }
 ```
 
-## 部署说明
+## Cloudflare 部署说明
 
-推荐部署到 Vercel，并使用 Neon、Supabase、Railway 或自建 PostgreSQL。
+项目已适配 Cloudflare Workers + OpenNext。数据库使用 PostgreSQL，文件上传使用 Cloudflare R2。
 
-部署步骤：
+### 1. 准备数据库
 
-1. 在部署平台配置 `.env.example` 中列出的环境变量。
-2. 确保 PostgreSQL 可从部署平台访问。
-3. 执行 `npx prisma migrate deploy`。
-4. 首次部署后执行 `npm run prisma:seed` 创建管理员与示例项目。
-5. 将正式海报、宣传视频和微信二维码上传到对象存储或 CMS 上传目录，并替换项目字段。
+在 Supabase、Neon 或 Railway 创建 PostgreSQL 数据库，拿到连接字符串：
+
+```env
+DATABASE_URL="postgresql://用户名:密码@主机:5432/数据库名?schema=public"
+```
+
+Cloudflare 不能访问你电脑上的 `localhost` 数据库，必须使用线上数据库。
+
+### 2. 准备 R2
+
+在 Cloudflare 创建 R2 bucket：
+
+```text
+ai-film-studio-uploads
+```
+
+并在 Workers/Pages 设置中绑定：
+
+```text
+Binding name: UPLOADS
+Bucket: ai-film-studio-uploads
+```
+
+如果要让上传后的图片和视频可公开访问，请给 R2 配置自定义域名，并把域名填到：
+
+```env
+R2_PUBLIC_URL="https://你的R2公开域名"
+```
+
+### 3. Cloudflare 环境变量
+
+在 Cloudflare 项目设置里添加：
+
+```env
+DATABASE_URL="你的线上PostgreSQL连接字符串"
+AUTH_SECRET="一串随机密钥"
+AUTH_URL="https://你的Cloudflare域名"
+NEXT_PUBLIC_SITE_URL="https://你的Cloudflare域名"
+ADMIN_EMAIL="你的管理员邮箱"
+ADMIN_PASSWORD="你的管理员密码"
+R2_PUBLIC_URL="https://你的R2公开域名"
+```
+
+生成 `AUTH_SECRET`：
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+### 4. Cloudflare 构建设置
+
+Build command：
+
+```bash
+pnpm exec prisma migrate deploy && pnpm run cf:build
+```
+
+Deploy command 如果使用 Wrangler：
+
+```bash
+pnpm run cf:deploy
+```
+
+本仓库包含：
+
+```text
+wrangler.toml
+open-next.config.ts
+```
+
+### 5. 初始化管理员
+
+首次部署后，在本地或 Cloudflare CI 中执行一次：
+
+```bash
+pnpm run prisma:seed
+```
+
+这会创建管理员账号和示例项目。账号密码来自 `ADMIN_EMAIL` 和 `ADMIN_PASSWORD`。
+
+## Vercel 部署说明
+
+如果不使用 Cloudflare，也可以部署到 Vercel，并使用 Neon、Supabase、Railway 或自建 PostgreSQL。
 
 ## 性能与SEO
 
