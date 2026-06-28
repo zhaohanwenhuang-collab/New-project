@@ -1,0 +1,4 @@
+oauth_token = "cfoat_5ntFj3eccgLWCzpKJY4gUDGUtJ9qWzH3prXQVt_sKTM.e3Ew4xwhfsz3aWxtOWOnXVyH82hYjUb2CAa3QZWk5uI"
+expiration_time = "2026-06-29T08:52:40.417Z"
+refresh_token = "cfort_3y9qNWG6PwUxdCSiRvEWgIperb3mL7jbZxPdbF6jlA4.Va0D8zRRMgQlJ-pmfOm2B2-FKp8pXiAi8WQVWEfF7Oo"
+scopes = [ "account:read", "user:read", "workers:write", "workers_kv:write", "workers_routes:write", "workers_scripts:write", "workers_tail:read", "d1:write", "pages:write", "zone:read", "ssl_certs:write", "ai:write", "ai-search:write", "ai-search:run", "websearch.run", "agent-memory:write", "queues:write", "pipelines:write", "secrets_store:write", "artifacts:write", "flagship:write", "containers:write", "cloudchamber:write", "connectivity:admin", "email_routing:write", "email_sending:write", "browser:write", "offline_access" ]

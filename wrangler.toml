@@ -9,11 +9,7 @@ assets = { directory = ".open-next/assets", binding = "ASSETS" }
 binding = "WORKER_SELF_REFERENCE"
 service = "ai-film-studio"
 
-[[r2_buckets]]
-binding = "UPLOADS"
-bucket_name = "ai-film-studio-uploads"
-
 [vars]
-AUTH_URL = "https://your-domain.pages.dev"
-NEXT_PUBLIC_SITE_URL = "https://your-domain.pages.dev"
-R2_PUBLIC_URL = "https://your-r2-public-domain.example.com"
+AUTH_URL = "https://ai-film-studio.zhaohanwenhuang.workers.dev"
+NEXT_PUBLIC_SITE_URL = "https://ai-film-studio.zhaohanwenhuang.workers.dev"
+R2_PUBLIC_URL = ""
